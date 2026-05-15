@@ -1,0 +1,100 @@
+name: transcript_reader
+version: "1.0"
+description: >
+  Reads and parses a meeting transcript from a file path or raw text input.
+  Segments the transcript by speaker, detects timestamps when available, and
+  identifies topic segments. Returns structured data ready for analysis skills.
+  Supports plain text, markdown, and common export formats.
+type: file_reader
+
+config:
+  supported_formats:
+    - txt
+    - md
+    - json
+    - vtt      # WebVTT captions (Zoom, Teams)
+    - srt      # SubRip subtitles
+  max_file_size_mb: 10
+  encoding: "utf-8"
+
+  speaker_detection:
+    enabled: true
+    patterns:
+      # Matches: "AE:", "Rep:", "John:", "SALES:", "Me:"
+      labeled: '^([A-Z][A-Za-z\s]{1,30}):\s'
+      # Matches: "[00:01:23] Speaker:" or "(00:01:23) Speaker:"
+      timestamped: '^[\[\(](\d{2}:\d{2}(?::\d{2})?)\s*[\]\)]\s*([A-Za-z\s]+):\s'
+    rep_labels:
+      - AE
+      - REP
+      - SALES
+      - HOST
+      - ME
+      - CALLER
+    prospect_labels:
+      - PROSPECT
+      - LEAD
+      - CLIENT
+      - GUEST
+      - CUSTOMER
+      - BUYER
+
+  topic_detection:
+    enabled: true
+    segments:
+      - label: "intro"
+        trigger_phrases: ["nice to meet", "thanks for joining", "quick intro", "tell me about yourself"]
+      - label: "discovery"
+        trigger_phrases: ["what challenges", "tell me more about", "how are you currently", "what does your process look like", "what's your biggest"]
+      - label: "pitch"
+        trigger_phrases: ["what we do is", "the way our product works", "let me show you", "our platform", "we help companies like"]
+      - label: "objection"
+        trigger_phrases: ["but the thing is", "our concern is", "we already have", "too expensive", "not the right time", "we're happy with"]
+      - label: "closing"
+        trigger_phrases: ["what would next steps look like", "when could we", "who else needs to be involved", "sounds good", "let's schedule"]
+
+inputs:
+  - name: transcript
+    type: string
+    required: true
+    description: "Raw transcript text or file path (relative to agent root or absolute)"
+
+outputs:
+  segments:
+    - speaker: string          # "AE" | "PROSPECT" | "UNKNOWN"
+      speaker_raw: string      # Original label from transcript
+      text: string
+      timestamp: string        # null if not available
+      topic: string            # "intro" | "discovery" | "pitch" | "objection" | "closing" | "other"
+      word_count: integer
+  metadata:
+    total_words: integer
+    duration_minutes: integer  # estimated from timestamps or avg speaking rate
+    speaker_stats:
+      ae_word_count: integer
+      ae_talk_ratio: float       # 0.0 - 1.0
+      prospect_word_count: integer
+      prospect_talk_ratio: float
+    topic_coverage:
+      intro: boolean
+      discovery: boolean
+      pitch: boolean
+      objection: boolean
+      closing: boolean
+    has_timestamps: boolean
+    confidence: float          # Parser confidence 0.0 - 1.0
+
+error_handling:
+  on_too_short:
+    threshold_words: 200
+    action: "fail"
+    message: "Transcript has fewer than 200 words. Please provide the complete transcript."
+  on_no_speakers_detected:
+    action: "warn_and_continue"
+    message: "Could not detect speaker labels. All content will be parsed as single speaker. Add speaker labels (e.g. 'AE: ...' or 'PROSPECT: ...') for better analysis."
+  on_parse_error:
+    action: "return_raw"
+    message: "Transcript parsing failed. Returning raw text for manual analysis."
+  on_missing_file:
+    action: "fail"
+    message: "Transcript file not found: {{transcript}}. Please verify the path and re-upload."

@@ -1,0 +1,217 @@
+version: "1.0"
+last_updated: "2026-05-15"
+description: >
+  Lyzr AI sales knowledge base. Built from lyzr.ai website, product pages,
+  case studies, blog posts, and competitive content. Used by knowledge_search
+  to match leads to relevant product, case study, and competitive content.
+
+entries:
+
+  # ─── Company Overview ───────────────────────────────────────────────────────
+
+  - id: kb-001
+    path: company-overview.md
+    title: "Lyzr AI — Company Overview"
+    entry_type: company
+    industries: [all]
+    role_levels: [all]
+    company_sizes: [all]
+    pain_points: [ai_strategy, poc_to_production, vendor_selection]
+    tags: [lyzr, company, funding, metrics, tagline, proof_points]
+    summary: "Core company facts, taglines, scale metrics, key customers, and investor list. Load this first for any pitch."
+    key_metric: "85% of agent projects reach production; 4 weeks avg POC to production; $250M valuation"
+    priority: 1
+
+  # ─── Products ───────────────────────────────────────────────────────────────
+
+  - id: kb-002
+    path: products/agent-studio.md
+    title: "Product: Lyzr Agent Studio"
+    entry_type: product_feature
+    industries: [all]
+    role_levels: [c_suite, vp, director]
+    company_sizes: [mid_market, enterprise]
+    pain_points: [poc_to_production, governance, security, scalability, build_vs_buy]
+    tags: [agent_studio, platform, adlc, governance, deployment, security, compliance]
+    summary: "Core Lyzr platform. Low-code agent builder with 6-stage ADLC, built-in governance, SOC2/GDPR/HIPAA, private VPC, 20K-simulation evaluation engine."
+    key_metric: "One-click VPC deployment; 4-week avg to production; $0.08/run cloud; $0.03/run VPC"
+    priority: 1
+
+  - id: kb-003
+    path: products/lyzrgpt.md
+    title: "Product: LyzrGPT — Enterprise ChatGPT Alternative"
+    entry_type: product_feature
+    industries: [all]
+    role_levels: [c_suite, vp]
+    company_sizes: [mid_market, enterprise]
+    pain_points: [data_sovereignty, vendor_lock_in, llm_cost, compliance]
+    tags: [lyzrgpt, chatgpt_alternative, data_sovereignty, pricing, model_agnostic]
+    summary: "Private VPC enterprise AI workspace. ChatGPT Enterprise replacement. Flat $25K/year vs $108K+ seat pricing. Unlimited users. OpenAI + Claude + Gemini in one UI."
+    key_metric: "~$155K/year savings vs ChatGPT Enterprise (500-person company); $25K/year flat"
+    priority: 1
+
+  - id: kb-004
+    path: products/named-agents.md
+    title: "Lyzr Named Agents: Jazon (SDR), Skott (Marketing), Diane (HR), Jeff (Support)"
+    entry_type: product_feature
+    industries: [all]
+    role_levels: [c_suite, vp, director]
+    company_sizes: [smb, mid_market, enterprise]
+    pain_points: [sales_pipeline, marketing_scale, hiring_speed, support_cost]
+    tags: [jazon, skott, diane, jeff, sdr, marketing, hr, support, named_agents]
+    summary: "Pre-built vertical AI agents. Jazon=AI SDR (72% open rate, 24hr deploy). Skott=AI Marketer (10x output). Diane=AI HR (5x faster hiring). Jeff=AI Support (80% L1/L2)."
+    key_metric: "72% email open rate (Jazon); 95% support response time reduction (Jeff/AirAsia); 5x faster hiring (Diane)"
+    priority: 1
+
+  # ─── Use Cases ───────────────────────────────────────────────────────────────
+
+  - id: kb-005
+    path: use-cases/by-function.md
+    title: "Lyzr Use Cases by Function"
+    entry_type: use_case
+    industries: [all]
+    role_levels: [all]
+    company_sizes: [all]
+    pain_points: [all]
+    tags: [use_cases, sales, marketing, hr, support, bfsi, kyc, procurement, finance, research]
+    summary: "73 use cases across Sales, Marketing, HR, Customer Support, BFSI, Research, Procurement, Finance. Reference for matching prospect pain to specific Lyzr capability."
+    key_metric: "73 total use cases; 37 demo-ready"
+    priority: 1
+
+  # ─── Case Studies ───────────────────────────────────────────────────────────
+
+  - id: kb-006
+    path: case-studies/accenture-cvc.md
+    title: "Case Study: Accenture — Corporate Venture Capital (Fortune 100)"
+    entry_type: case_study
+    industries: [technology, consulting, financial_services]
+    role_levels: [c_suite, vp]
+    company_sizes: [enterprise]
+    pain_points: [research_scale, manual_analysis, data_volume]
+    tags: [accenture, cvc, venture_capital, research_automation, multi_agent, fortune100]
+    summary: "200+ agents tracking 300,000 startups globally. 80% reduction in startup sourcing and evaluation time. Fortune 100 tech company."
+    key_metric: "80% reduction in time spent sourcing and evaluating startups"
+    priority: 1
+
+  - id: kb-007
+    path: case-studies/hfs-research.md
+    title: "Case Study: HFS Research — Knowledge Management"
+    entry_type: case_study
+    industries: [consulting, research, professional_services]
+    role_levels: [c_suite, vp, director]
+    company_sizes: [mid_market]
+    pain_points: [knowledge_silos, document_search, analyst_productivity, manual_research]
+    tags: [hfs_research, knowledge_management, document_processing, metadata, rag]
+    summary: "4,000+ research documents processed; 29 metadata parameters auto-tagged in one weekend; queries resolved in seconds. 'Static docs into an interactive consultant.'"
+    key_metric: "4,000+ docs; 29 metadata parameters auto-tagged in one weekend; seconds to answer vs. hours"
+    priority: 1
+
+  - id: kb-008
+    path: case-studies/airasia.md
+    title: "Case Study: AirAsia — Content Pipeline & Customer Support"
+    entry_type: case_study
+    industries: [travel, ecommerce, retail]
+    role_levels: [vp, director]
+    company_sizes: [enterprise]
+    pain_points: [content_scale, slow_publishing, support_cost, response_time]
+    tags: [airasia, content_pipeline, seo, customer_support, marketing_automation]
+    summary: "36-hour content pipeline automated. 95% reduction in support response time. 8+ specialized agents on GCP."
+    key_metric: "95% reduction in support response time; 36-hour content pipeline automated"
+    priority: 1
+
+  - id: kb-009
+    path: case-studies/fortune500-agentforce-migration.md
+    title: "Case Study: Fortune 500 Chip Manufacturer — Migration from Salesforce Agentforce"
+    entry_type: case_study
+    industries: [technology, manufacturing]
+    role_levels: [c_suite, vp]
+    company_sizes: [enterprise]
+    pain_points: [slow_build_cycles, vendor_lock_in, ip_ownership, agentforce]
+    tags: [agentforce, migration, salesforce, build_speed, ip_ownership, fortune500]
+    summary: "Migrated from Salesforce Agentforce to Lyzr. 70% reduction in agent build time. Full AI IP ownership returned to customer."
+    key_metric: "70% reduction in build time; full AI IP ownership"
+    priority: 1
+
+  - id: kb-010
+    path: case-studies/keka-hr.md
+    title: "Case Study: Keka HR — Recruiting Automation"
+    entry_type: case_study
+    industries: [hr_technology, saas, technology]
+    role_levels: [vp, director, manager]
+    company_sizes: [mid_market]
+    pain_points: [slow_hiring, recruiter_overload, candidate_shortlisting]
+    tags: [hr, recruiting, hiring, talent_acquisition, keka]
+    summary: "60% less sourcing time. 70% faster shortlisting across 1,000+ candidates. 5x faster hiring: 47 days → 10 days."
+    key_metric: "47 days → 10 days hiring cycle; 60% less sourcing time; 70% faster shortlisting"
+    priority: 1
+
+  # ─── Competitive ────────────────────────────────────────────────────────────
+
+  - id: kb-011
+    path: competitive/vs-langchain.md
+    title: "Competitive: Lyzr vs. LangChain"
+    entry_type: competitive
+    industries: [all]
+    role_levels: [c_suite, vp]
+    company_sizes: [all]
+    pain_points: [poc_to_production, abstraction_debt, build_vs_buy]
+    tags: [langchain, competitive, open_source, prototyping, production]
+    summary: "LangChain creates abstraction debt and can't scale to production. Lyzr wraps existing LangChain code in enterprise governance — no rebuild required."
+    key_metric: "62% of enterprises lack clear path from LangChain to production"
+    priority: 2
+
+  - id: kb-012
+    path: competitive/vs-chatgpt-enterprise.md
+    title: "Competitive: Lyzr vs. ChatGPT Enterprise"
+    entry_type: competitive
+    industries: [all]
+    role_levels: [c_suite, vp]
+    company_sizes: [mid_market, enterprise]
+    pain_points: [data_sovereignty, vendor_lock_in, llm_cost, seat_pricing]
+    tags: [chatgpt, openai, competitive, data_sovereignty, pricing, lyzrgpt]
+    summary: "ChatGPT: cloud-only, $60/seat/month, OpenAI-only. LyzrGPT: private VPC, $25K/year flat unlimited users, OpenAI+Claude+Gemini. ~$155K/year savings."
+    key_metric: "~$155K/year savings for 500-person company vs ChatGPT Enterprise"
+    priority: 2
+
+  - id: kb-013
+    path: competitive/vs-others.md
+    title: "Competitive: Lyzr vs. CrewAI / AutoGen / Agentforce / Copilot"
+    entry_type: competitive
+    industries: [all]
+    role_levels: [c_suite, vp]
+    company_sizes: [all]
+    pain_points: [poc_to_production, governance, vendor_lock_in, production_reliability]
+    tags: [crewai, autogen, agentforce, copilot, microsoft, competitive]
+    summary: "CrewAI/AutoGen not production-ready. Agentforce has lock-in. Copilot struggles at volume. Lyzr is infrastructure-independent with built-in enterprise controls."
+    key_metric: "70% faster build vs Agentforce; 85% production success rate"
+    priority: 2
+
+  # ─── Objections ─────────────────────────────────────────────────────────────
+
+  - id: kb-014
+    path: objections/common-objections.md
+    title: "Objection Handlers: Full Library"
+    entry_type: objection_handler
+    industries: [all]
+    role_levels: [all]
+    company_sizes: [all]
+    pain_points: [all]
+    tags: [objections, handling, langchain, chatgpt, agentforce, diy, security, pricing, not_ready]
+    summary: "Full objection library with Acknowledge → Reframe → Evidence → Bridge frameworks for: LangChain, ChatGPT, Agentforce, DIY build, data sovereignty, pricing, 'not ready', IT/procurement."
+    key_metric: null
+    priority: 1
+
+  # ─── ICP ─────────────────────────────────────────────────────────────────────
+
+  - id: kb-015
+    path: icp.md
+    title: "Lyzr ICP — Industries, Personas, Buying Signals, Disqualifiers"
+    entry_type: icp
+    industries: [all]
+    role_levels: [all]
+    company_sizes: [all]
+    pain_points: [all]
+    tags: [icp, persona, buyer, industry, buying_signals, disqualifiers]
+    summary: "Full ICP: primary industries (BFSI 70%, Tech 46%, Consulting 18%), buyer personas by role, pain signals, and disqualifiers."
+    key_metric: null
+    priority: 1

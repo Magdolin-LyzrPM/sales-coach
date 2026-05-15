@@ -1,0 +1,28 @@
+version: "1.0"
+
+hooks:
+  # Run before any workflow to verify required API credentials are present
+  - id: pre-workflow-credential-check
+    event: workflow.before_start
+    script: |
+      missing=()
+      [ -z "$APOLLO_API_KEY" ] && missing+=("APOLLO_API_KEY")
+      [ -z "$RAPIDAPI_KEY" ] && missing+=("RAPIDAPI_KEY")
+      if [ ${#missing[@]} -gt 0 ]; then
+        echo "ERROR: Missing required environment variables: ${missing[*]}"
+        echo "Set these before running the Sales Coach Agent."
+        exit 1
+      fi
+      echo "Credential check passed."
+
+  # Run after every workflow to confirm output files were written
+  - id: post-workflow-output-check
+    event: workflow.after_complete
+    script: |
+      LEAD_DIR="memory/leads/${LEAD_ID}"
+      if [ ! -d "$LEAD_DIR" ]; then
+        echo "WARNING: Lead memory directory not created: $LEAD_DIR"
+      else
+        echo "Lead memory directory confirmed: $LEAD_DIR"
+        ls -la "$LEAD_DIR"
+      fi

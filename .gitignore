@@ -1,0 +1,32 @@
+# Secrets
+.env
+*.env
+.env.*
+!.env.example
+
+# Lead memory (may contain PII / customer data)
+memory/leads/
+memory/tmp/
+
+# gitclaw runtime (session state, generated scripts, raw API responses)
+.gitagent/
+workspace/
+
+# Node
+frontend/node_modules/
+frontend/package-lock.json
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*

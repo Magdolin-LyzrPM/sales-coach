@@ -1,0 +1,76 @@
+name: apollo_lookup
+version: "1.0"
+description: >
+  Enriches lead data using Apollo.io People Enrichment API. Given a lead's email
+  address, returns full professional profile including name, title, LinkedIn URL,
+  company details, industry, headcount, funding stage, and employment history.
+type: http
+
+config:
+  method: POST
+  url: "https://api.apollo.io/v1/people/match"
+  headers:
+    Content-Type: "application/json"
+    Cache-Control: "no-cache"
+  auth:
+    type: api_key
+    header: "X-Api-Key"
+    env: APOLLO_API_KEY
+  body:
+    email: "{{lead_email}}"
+    reveal_personal_emails: true
+    reveal_phone_number: false
+    webhook_url: null
+
+inputs:
+  - name: lead_email
+    type: string
+    required: true
+    description: "Email address of the lead to enrich"
+
+outputs:
+  person:
+    first_name: string
+    last_name: string
+    title: string
+    seniority: string        # "c_suite" | "vp" | "director" | "manager" | "individual_contributor" | "owner" | "founder"
+    linkedin_url: string
+    email: string
+    city: string
+    state: string
+    country: string
+    headline: string
+    employment_history:
+      - title: string
+        organization_name: string
+        start_date: string
+        end_date: string
+        current: boolean
+    organization:
+      name: string
+      website_url: string
+      linkedin_url: string
+      industry: string
+      estimated_num_employees: integer
+      annual_revenue: number
+      total_funding: number
+      latest_funding_stage: string
+      short_description: string
+
+error_handling:
+  on_not_found:
+    action: "log_warning"
+    message: "Apollo returned no person record for {{lead_email}}. Cannot generate brief without lead data."
+    halt_workflow: true
+  on_auth_error:
+    action: "fail_loudly"
+    message: "Apollo API key invalid or expired. Check APOLLO_API_KEY env var."
+    halt_workflow: true
+  on_rate_limit:
+    action: "retry"
+    retry_after_seconds: 5
+    max_retries: 3
+  on_timeout:
+    action: "retry"
+    retry_after_seconds: 3
+    max_retries: 2

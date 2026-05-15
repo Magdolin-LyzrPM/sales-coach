@@ -1,0 +1,71 @@
+name: knowledge_search
+version: "1.0"
+description: >
+  Searches the internal product and company knowledge base for content relevant
+  to a specific lead's profile. Uses industry, role, pain points, and company
+  stage as search dimensions to return the most relevant product features,
+  use cases, case studies, and competitive talking points.
+type: file_search
+
+config:
+  base_path: "knowledge/"
+  index_file: "knowledge/index.yaml"
+  search_fields:
+    - industry
+    - role_level
+    - company_size
+    - pain_points
+    - product_features
+    - use_cases
+    - tags
+  max_results: 5
+  min_relevance_score: 0.4
+
+inputs:
+  - name: industry
+    type: string
+    required: true
+    description: "Lead's company industry (from Apollo)"
+  - name: role_level
+    type: string
+    required: false
+    description: "Seniority level: c_suite | vp | director | manager | ic | founder"
+  - name: company_size
+    type: string
+    required: false
+    description: "startup | smb | mid_market | enterprise"
+  - name: pain_points
+    type: list
+    required: false
+    description: "Extracted pain point keywords from LinkedIn and Apollo"
+  - name: free_text
+    type: string
+    required: false
+    description: "Any additional context for semantic search"
+
+scoring_algorithm:
+  industry_match: 0.40       # Exact industry = 1.0, adjacent = 0.6, different = 0.0
+  role_match: 0.25           # Matching seniority gets 1.0, adjacent level gets 0.5
+  company_size_match: 0.15   # Exact size match = 1.0
+  pain_point_overlap: 0.20   # Fraction of pain points covered by this KB entry
+
+outputs:
+  results:
+    - entry_id: string
+      file_path: string
+      title: string
+      relevance_score: float   # 0.0 - 1.0
+      match_reason: string     # "Matched: industry=fintech, role=vp, pain=manual_processes"
+      excerpt: string          # 200-char preview of the most relevant section
+      tags: list
+      entry_type: string       # "case_study" | "product_feature" | "use_case" | "competitive" | "objection_handler"
+
+error_handling:
+  on_empty_knowledge_base:
+    action: "warn"
+    message: "Knowledge base is empty. Add product and company information to knowledge/ before generating coaching briefs."
+    return_empty: true
+  on_no_matches:
+    action: "return_best_available"
+    message: "No high-confidence matches found. Returning top results by partial match."
+    min_fallback_score: 0.2

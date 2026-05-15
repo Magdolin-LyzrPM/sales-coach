@@ -1,0 +1,109 @@
+version: "1.0"
+environment: default
+
+# ─── API Credentials ─────────────────────────────────────────────────────────
+# Set these as environment variables — never hardcode values here
+credentials:
+  apollo_api_key:
+    env: APOLLO_API_KEY
+    required: true
+    description: "Apollo.io API key for People Enrichment endpoint"
+    docs: "https://developer.apollo.io/keys/"
+
+  rapidapi_key:
+    env: RAPIDAPI_KEY
+    required: true
+    description: "RapidAPI key — used for LinkedIn Profile Lookup and LinkedIn Posts APIs"
+    docs: "https://rapidapi.com/auth/sign-up"
+
+# ─── Apollo Configuration ────────────────────────────────────────────────────
+apollo:
+  base_url: "https://api.apollo.io/v1"
+  people_match_endpoint: "/people/match"
+  timeout_seconds: 15
+  reveal_personal_emails: true
+  reveal_phone_number: false
+
+# ─── LinkedIn APIs (via RapidAPI) ────────────────────────────────────────────
+linkedin:
+  profile_lookup:
+    host: "fresh-linkedin-profile-data.p.rapidapi.com"
+    endpoint: "/search-profiles"
+    timeout_seconds: 10
+    confidence_threshold: 0.70       # minimum confidence to use match
+    low_confidence_threshold: 0.40   # below this, skip LinkedIn lookup
+
+  posts_fetcher:
+    host: "fresh-linkedin-profile-data.p.rapidapi.com"
+    endpoint: "/get-profile-posts"
+    timeout_seconds: 15
+    max_posts: 25
+    post_lookback_days: 90           # only analyze posts from last 90 days
+
+# ─── Lead Research Settings ──────────────────────────────────────────────────
+lead_research:
+  memory_base_path: "memory/leads"
+  stale_research_days: 30            # flag research older than this as potentially stale
+  apollo_stale_days: 90              # flag Apollo data older than this
+  min_pain_signals: 1                # minimum pain signals required before generating brief
+  max_pain_points_in_brief: 4        # cap on pain points shown in brief
+
+# ─── Pre-Call Coaching Settings ──────────────────────────────────────────────
+pre_call_coaching:
+  min_pitch_angles: 3
+  max_pitch_angles: 5
+  discovery_questions_count: 5       # always exactly 5
+  objection_count: 3                 # top 3 anticipated objections
+  min_kb_references: 2
+  max_kb_references: 3
+
+# ─── Transcript Analysis Settings ────────────────────────────────────────────
+transcript_analysis:
+  min_word_count: 200                # reject transcripts shorter than this
+  ae_talk_ratio_warning: 0.60        # flag if AE talks more than 60%
+  ae_talk_ratio_critical: 0.70       # critical flag if AE talks more than 70%
+  strengths_count: 3                 # always identify exactly 3 strengths
+  weaknesses_count: 3                # always identify exactly 3 weaknesses
+  max_missed_opportunities: 2
+
+# ─── Scoring Configuration ───────────────────────────────────────────────────
+call_scoring:
+  dimension_weights:
+    discovery_quality: 0.30
+    communication: 0.20
+    objection_handling: 0.20
+    pitch_quality: 0.20
+    next_step_clarity: 0.10
+
+  performance_tiers:
+    exceptional: 90
+    strong: 75
+    competent: 60
+    developing: 40
+    needs_coaching: 0
+
+  # Scores above this are blocked if next step wasn't confirmed
+  next_step_required_for_score_above: 80
+
+  # Score above this requires discovery questions > 2
+  high_discovery_score_min_questions: 3
+
+  top_improvements_count: 3
+
+# ─── Memory Settings ─────────────────────────────────────────────────────────
+memory:
+  index_file: "memory/MEMORY.md"
+  leads_path: "memory/leads"
+  max_calls_per_lead: 20             # archive older calls beyond this
+
+# ─── Knowledge Base Settings ─────────────────────────────────────────────────
+knowledge:
+  index_file: "knowledge/index.yaml"
+  base_path: "knowledge"
+  min_relevance_score: 0.40
+  max_results: 5
+  scoring:
+    industry_weight: 0.40
+    role_weight: 0.25
+    company_size_weight: 0.15
+    pain_point_weight: 0.20

@@ -1,0 +1,65 @@
+spec_version: "0.1.7"
+name: sales-coach-agent
+version: "1.0.0"
+description: >
+  AI Sales Coach that researches leads via Apollo.io and LinkedIn, generates
+  pre-call coaching briefs with pitch strategies, discovery questions, and
+  objection prep — then analyzes post-call transcripts and scores sales
+  performance with actionable improvement feedback grounded in company
+  knowledge and lead intelligence.
+author: "lyzr"
+tags: ["sales", "coaching", "lead-research", "transcript-analysis", "apollo", "linkedin", "pre-call", "post-call"]
+
+model:
+  preferred: "anthropic:claude-sonnet-4-5-20250929"
+  fallback:
+    - "anthropic:claude-sonnet-4-20250514"
+  constraints:
+    temperature: 0.4
+    max_tokens: 8000
+
+tools:
+  - cli
+  - read
+  - write
+  - memory
+  - task_tracker
+
+triggers:
+  - type: manual
+    id: pre-call
+    description: "Research a lead and generate pre-call coaching brief"
+    input:
+      - name: lead_id
+        type: string
+        required: true
+        description: "Unique identifier for the lead (CRM ID, email, etc.)"
+      - name: lead_email
+        type: string
+        required: true
+        description: "Email address of the lead for Apollo enrichment"
+    action: pre-call-workflow
+
+  - type: manual
+    id: post-call
+    description: "Analyze a call transcript and score the sales rep's performance"
+    input:
+      - name: lead_id
+        type: string
+        required: true
+        description: "Lead ID to load existing research context"
+      - name: transcript
+        type: string
+        required: true
+        description: "Raw transcript text or path to transcript file"
+      - name: ae_name
+        type: string
+        required: false
+        description: "Name of the AE on the call (for personalized coaching)"
+    action: post-call-workflow
+
+runtime:
+  max_turns: 60
+  timeout: 600
+  memory_path: "memory/leads"
+  knowledge_path: "knowledge"

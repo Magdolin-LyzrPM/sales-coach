@@ -1,0 +1,62 @@
+name: linkedin_profile_lookup
+version: "1.0"
+description: >
+  Resolves a LinkedIn profile URL for a lead using the Fresh LinkedIn Profile Data
+  API on RapidAPI. Used as a fallback when Apollo does not return a LinkedIn URL,
+  or to verify the URL Apollo provides. Takes first name, last name, and company.
+type: http
+
+config:
+  method: GET
+  url: "https://fresh-linkedin-profile-data.p.rapidapi.com/search-profiles"
+  headers:
+    X-RapidAPI-Key: "{{env.RAPIDAPI_KEY}}"
+    X-RapidAPI-Host: "fresh-linkedin-profile-data.p.rapidapi.com"
+  params:
+    first_name: "{{first_name}}"
+    last_name: "{{last_name}}"
+    company_name: "{{company_name}}"
+    limit: 3
+
+inputs:
+  - name: first_name
+    type: string
+    required: true
+  - name: last_name
+    type: string
+    required: true
+  - name: company_name
+    type: string
+    required: false
+    description: "Current company to narrow results"
+
+outputs:
+  profiles:
+    - linkedin_url: string
+      full_name: string
+      headline: string
+      location: string
+      confidence_score: float    # 0-1, based on name + company match
+  best_match:
+    linkedin_url: string
+    confidence_score: float
+
+selection_logic: >
+  Select the profile with highest confidence_score where:
+  1. Full name matches (case-insensitive)
+  2. Company name appears in headline or current_company field
+  If no match with confidence > 0.7, return best available and flag with low_confidence=true.
+
+error_handling:
+  on_not_found:
+    action: "log_warning"
+    message: "No LinkedIn profile found for {{first_name}} {{last_name}} at {{company_name}}. Proceeding with Apollo URL if available."
+    halt_workflow: false
+  on_rate_limit:
+    action: "retry"
+    retry_after_seconds: 3
+    max_retries: 3
+  on_auth_error:
+    action: "fail_loudly"
+    message: "RapidAPI key invalid. Check RAPIDAPI_KEY env var."
+    halt_workflow: false

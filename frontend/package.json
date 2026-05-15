@@ -1,0 +1,17 @@
+{
+  "name": "sales-coach-ui",
+  "version": "1.0.0",
+  "description": "UI for Sales Coach Agent — pre-call research and post-call analysis",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^4.18.2",
+    "gitclaw": "latest",
+    "multer": "^2.1.1"
+  }
+}

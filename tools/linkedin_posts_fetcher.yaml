@@ -1,0 +1,72 @@
+name: linkedin_posts_fetcher
+version: "1.0"
+description: >
+  Fetches recent LinkedIn posts and activity for a given LinkedIn profile URL
+  using the Fresh LinkedIn Profile Data API on RapidAPI. Returns up to 25 recent
+  posts with content, reaction count, comment count, and timestamps. Used to
+  extract pain signals, professional interests, and buying intent indicators.
+type: http
+
+config:
+  method: GET
+  url: "https://fresh-linkedin-profile-data.p.rapidapi.com/get-profile-posts"
+  headers:
+    X-RapidAPI-Key: "{{env.RAPIDAPI_KEY}}"
+    X-RapidAPI-Host: "fresh-linkedin-profile-data.p.rapidapi.com"
+  params:
+    linkedin_url: "{{linkedin_url}}"
+    type: "posts"
+
+inputs:
+  - name: linkedin_url
+    type: string
+    required: true
+    description: "Full LinkedIn profile URL (e.g. https://www.linkedin.com/in/username/)"
+
+outputs:
+  posts:
+    - post_id: string
+      text: string
+      posted_at: string          # ISO 8601 or relative ("3 days ago")
+      num_likes: integer
+      num_comments: integer
+      num_shares: integer
+      post_url: string
+      media_type: string         # "text" | "image" | "video" | "article" | "repost"
+      article_title: string      # if media_type == "article"
+  total_posts_returned: integer
+  profile_posts_url: string
+
+signal_extraction_hints:
+  pain_signals:
+    - keywords: ["struggling with", "challenge", "problem", "frustrated", "broken", "slow", "manual", "inefficient"]
+    - patterns: ["Questions asking for solutions", "Complaints about tools/processes"]
+  buying_signals:
+    - keywords: ["looking for", "evaluating", "exploring", "hiring", "scaling", "growing", "launching"]
+    - patterns: ["Job postings by the company", "Product launches", "Funding announcements"]
+  engagement_tiers:
+    thought_leader: "> 50 avg reactions per post"
+    active: "4+ posts per month"
+    moderate: "1-3 posts per month"
+    lurker: "< 1 post per month or 0 posts returned"
+
+error_handling:
+  on_not_found:
+    action: "return_empty"
+    message: "No posts found for {{linkedin_url}}. Profile may be private or inactive."
+    halt_workflow: false
+    fallback_output:
+      posts: []
+      total_posts_returned: 0
+  on_private_profile:
+    action: "return_empty"
+    message: "LinkedIn profile is private. No post data available."
+    halt_workflow: false
+  on_rate_limit:
+    action: "retry"
+    retry_after_seconds: 5
+    max_retries: 3
+  on_invalid_url:
+    action: "log_warning"
+    message: "LinkedIn URL format invalid: {{linkedin_url}}. Expected https://www.linkedin.com/in/username/"
+    halt_workflow: false

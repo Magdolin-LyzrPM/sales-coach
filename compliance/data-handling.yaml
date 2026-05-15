@@ -1,0 +1,36 @@
+version: "1.0"
+
+data_handling:
+  personal_data_collected:
+    - type: "Professional profile data"
+      source: "Apollo.io"
+      fields: [name, title, company, linkedin_url, work_email, city, country]
+      purpose: "Sales coaching and lead research"
+      retention: "Stored in memory/leads/ until manually cleared"
+
+    - type: "LinkedIn activity data"
+      source: "RapidAPI / LinkedIn"
+      fields: [post_text, post_dates, reaction_counts, comment_counts]
+      purpose: "Lead intelligence for pre-call coaching"
+      retention: "Stored in memory/leads/ until manually cleared"
+
+    - type: "Call transcript data"
+      source: "AE-provided upload"
+      fields: [transcript_text, speaker_labels, timestamps]
+      purpose: "Post-call coaching analysis"
+      retention: "Stored in memory/leads/ until manually cleared"
+
+  restrictions:
+    - "Do not store personal mobile phone numbers"
+    - "Do not store personal (non-work) email addresses"
+    - "Do not share lead profiles with third parties"
+    - "Transcript data must only be used for coaching the AE — not shared externally"
+    - "Respect LinkedIn's terms of service — do not scrape at scale or store images"
+
+  data_subject_rights:
+    - "AEs can request deletion of any lead's memory by removing memory/leads/{lead_id}/"
+    - "If a prospect requests data deletion, remove their entry from memory/leads/"
+
+  api_terms:
+    apollo: "Subject to Apollo.io Terms of Service — enrichment for legitimate business use only"
+    rapidapi_linkedin: "Subject to RapidAPI and LinkedIn Terms of Service"

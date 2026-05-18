@@ -1,16 +1,30 @@
-# Sales Coach Agent — Memory
+# Deal Coach Agent — Memory
 
-This file is the index of all leads processed by the Sales Coach Agent.
-Each entry is appended automatically after a pre-call or post-call workflow run.
+This file is the index of all leads processed by the Deal Coach Agent.
+A one-line entry is appended automatically after each
+`qualification-prep-workflow` or `call-recap-workflow` run.
 
 ---
 
 ## How to Read This File
 
 Each lead section contains:
-- **Research date** — when the pre-call brief was generated
-- **Intel quality** — Full (Apollo + LinkedIn) / Partial (Apollo only) / Limited
-- **Call history** — scored results for each call processed
+- **Brief date** — when the qualification brief was last generated.
+- **Intel quality** — Full (Apollo + LinkedIn) / Partial (Apollo only).
+- **MEDDIC coverage** — `n/6` known + `n/6` partial. The closer to `6/6 known`,
+  the better-qualified the deal.
+- **High-priority gaps** — which MEDDIC dimensions are still `unknown` and
+  high-impact.
+- **Call entries** (after recaps) — MEDDIC moves on the call, new pain
+  captured, open questions raised, and whether a next step was confirmed.
+
+This file contains **no** scores, **no** performance tiers, **no** sentiment
+classifications, and **no** win-probability predictions. The agent does not
+produce those.
+
+> Historical entries below (above the comment marker) may have been written by
+> a previous version of the agent that did produce scores. Treat them as
+> archival. New entries use only the schema above.
 
 ---
 
@@ -94,5 +108,15 @@ Each lead section contains:
   - Recent LinkedIn post confirms rapid growth of AI services and products
   - Already at production scale with multi-agent deployments
 - **Recommended approach**: Lead with production infrastructure and governance, not POC tools. Reference Accenture (consulting peer + investor credibility). He'll respect technical depth and directness.
+
+## amitesh.choudhary-at-denave.com — Amitesh Choudhary (Manager GenAi Labs at Denave)
+- **Brief date**: 2026-05-18
+- **Intel quality**: Full (Apollo + LinkedIn — 5 posts analyzed, most recent 1 week ago)
+- **MEDDIC coverage**: 0/6 known, 4/6 partial
+- **High-priority gaps**: Economic Buyer (unknown), Decision Process (unknown)
+- **Context**: Manager of GenAi Labs at 4,700-person B2B sales enablement firm (Denave) undergoing enterprise-wide AI transformation. Owns IntelliBank product (Forrester B2B Program of Year 2025, CRN AI Initiative 2024). Posted hiring call for AI agent builders who can make "agent vs workflow" architecture decisions 1 week ago. Company processes $7B in client revenue annually across 50+ countries.
+- **Pain points**: 2 identified — (1) Agent vs workflow architecture decisions at enterprise scale (hiring bottleneck), (2) Production reliability and governance for AI agents
+- **KB matches**: 5 — Agent Studio (0.88), Named Agents/Jazon (0.82), Use Cases (0.76), Company Overview (0.71), HFS Research case study (0.64)
+- **Key insight**: Not buying a generic AI platform — he's building one (IntelliBank). Likely angles: (1) Agent Studio as infrastructure underneath IntelliBank for governance + scale, (2) Jazon as complementary AI SDR alongside IntelliBank, or (3) Internal transformation tool using Lyzr's 73 use cases across sales/ops/finance/HR separate from IntelliBank roadmap.
 
 <!-- Lead entries are appended below by the agent after each workflow run -->

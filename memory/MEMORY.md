@@ -14,6 +14,29 @@ Each lead section contains:
 
 ---
 
+## lead 1 — Chan Suh (Senior Partner & Chief Digital Officer at Prophet)
+- **Research date**: 2026-05-18
+- **Intel quality**: Full (Apollo + LinkedIn — 35 posts analyzed, most recent from 1 week ago)
+- **Pre-call brief**: Generated ✓
+- **Pain points**: 4 identified (DIY platform maintenance, governance at scale, LLM integration gap, AI CoE scaling)
+- **KB matches**: 4 (Agent Studio, vs LangChain competitive, Accenture CVC case study, Consulting use cases)
+- **Lead type**: C-Suite Executive — Chief Digital Officer with Board seat and Executive Committee membership
+- **Company**: Prophet — Mid-market (720 employees), $125M revenue, management consulting firm founded 1992, $106.7M total funding
+- **Context**: Prophet built their own agentic AI platform last year and is now running "hundreds of AI agents and workflows" in production for client deliverables. They're aggressively hiring for AI roles (Product Manager, Senior/Associate positions for "AI Foundry" and "AI Center of Excellence" expansion — posted May 5, 2026, 1 week ago). Classic "build → realize maintenance cost → evaluate buy" inflection point.
+- **Buying signals**: 🔴 CRITICAL — EXTREMELY STRONG
+  - Posted AI hiring announcement 1 week ago (4 open roles for AI Foundry/CoE)
+  - Already at production scale: "hundreds of agents" deployed for client work
+  - AI Center of Excellence expansion underway
+  - Explicitly stated they built their own platform but recognized LLM landscape complexity
+  - Has both budget authority (Executive Committee, Board Member) and pain (platform maintenance)
+- **Recommended approach**: 
+  - Lead with "get out of the infrastructure business" — he's already sold on agents, sell him on letting Lyzr handle the rails
+  - Open with governance at scale: hundreds of agents = SOC2/audit nightmare without centralized management
+  - Reference Accenture CVC case study (consulting peer, Fortune 100 credibility)
+  - Frame as "85% POC-to-production rate vs. <10% DIY" — speed to client revenue
+  - Expect objection: "We already built our own" → Reframe as "maintenance burden vs. building the next 500 agents"
+- **Critical insight**: Chan is a sophisticated buyer — founded AGENCY.COM, led Samsung Digital Innovation, 11+ years driving Prophet's digital transformation. Don't pitch him on "AI is cool" — pitch him on operational leverage and getting his team out of platform maintenance.
+
 ## 11 — Harshit Nariya (Building at Lyzr AI)
 - **Research date**: 2026-05-15
 - **Intel quality**: Full (Apollo + LinkedIn)

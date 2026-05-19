@@ -1,36 +1,42 @@
-version: "1.0"
+version: "2.0"
 
 data_handling:
   personal_data_collected:
     - type: "Professional profile data"
       source: "Apollo.io"
       fields: [name, title, company, linkedin_url, work_email, city, country]
-      purpose: "Sales coaching and lead research"
+      purpose: "Qualification prep for an in-progress sales conversation"
       retention: "Stored in memory/leads/ until manually cleared"
 
     - type: "LinkedIn activity data"
       source: "RapidAPI / LinkedIn"
       fields: [post_text, post_dates, reaction_counts, comment_counts]
-      purpose: "Lead intelligence for pre-call coaching"
+      purpose: "Recent-change detection and pain signal extraction for the qualification brief"
       retention: "Stored in memory/leads/ until manually cleared"
 
     - type: "Call transcript data"
       source: "AE-provided upload"
       fields: [transcript_text, speaker_labels, timestamps]
-      purpose: "Post-call coaching analysis"
+      purpose: "Factual deal-state update (MEDDIC diff, new pain, next step). NOT used for rep scoring or prospect sentiment analysis."
       retention: "Stored in memory/leads/ until manually cleared"
 
+  product_boundaries_enforced:
+    - "No rep scoring of any kind."
+    - "No sentiment, intent, or psychological profiling of the prospect."
+    - "No win-probability prediction."
+    - "No autonomous next-step generation."
+
   restrictions:
-    - "Do not store personal mobile phone numbers"
-    - "Do not store personal (non-work) email addresses"
-    - "Do not share lead profiles with third parties"
-    - "Transcript data must only be used for coaching the AE — not shared externally"
-    - "Respect LinkedIn's terms of service — do not scrape at scale or store images"
+    - "Do not store personal mobile phone numbers."
+    - "Do not store personal (non-work) email addresses."
+    - "Do not share lead profiles with third parties."
+    - "Transcript data is used only for the deal-state recap — not shared externally."
+    - "Respect LinkedIn's terms of service — do not scrape at scale or store images."
 
   data_subject_rights:
-    - "AEs can request deletion of any lead's memory by removing memory/leads/{lead_id}/"
-    - "If a prospect requests data deletion, remove their entry from memory/leads/"
+    - "Reps can delete a lead's memory by removing memory/leads/{lead_id}/."
+    - "If a prospect requests data deletion, remove their entry from memory/leads/."
 
   api_terms:
-    apollo: "Subject to Apollo.io Terms of Service — enrichment for legitimate business use only"
-    rapidapi_linkedin: "Subject to RapidAPI and LinkedIn Terms of Service"
+    apollo: "Subject to Apollo.io Terms of Service — enrichment for legitimate business use only."
+    rapidapi_linkedin: "Subject to RapidAPI and LinkedIn Terms of Service."

@@ -1,21 +1,29 @@
 spec_version: "0.1.7"
-name: sales-coach-agent
-version: "1.0.0"
+name: deal-coach-agent
+version: "2.0.0"
 description: >
-  AI Sales Coach that researches leads via Apollo.io and LinkedIn, generates
-  pre-call coaching briefs with pitch strategies, discovery questions, and
-  objection prep — then analyzes post-call transcripts and scores sales
-  performance with actionable improvement feedback grounded in company
-  knowledge and lead intelligence.
+  Deal Coach Agent. Answers one question: "What should this rep know before
+  the next qualification conversation?" Combines Apollo enrichment, LinkedIn
+  signals, recent-change detection, prior call memory, and a MEDDIC-anchored
+  qualification framework to produce a 2-minute pre-call brief — and a
+  factual deal-state update after each call. Strictly assistive: no rep
+  scoring, no sentiment, no win probability, no autonomous next steps.
 author: "lyzr"
-tags: ["sales", "coaching", "lead-research", "transcript-analysis", "apollo", "linkedin", "pre-call", "post-call"]
+tags:
+  - sales
+  - qualification
+  - meddic
+  - deal-coaching
+  - pre-call-prep
+  - call-recap
+  - lead-research
 
 model:
   preferred: "anthropic:claude-sonnet-4-5-20250929"
   fallback:
     - "anthropic:claude-sonnet-4-20250514"
   constraints:
-    temperature: 0.4
+    temperature: 0.3
     max_tokens: 8000
 
 tools:
@@ -27,39 +35,50 @@ tools:
 
 triggers:
   - type: manual
-    id: pre-call
-    description: "Research a lead and generate pre-call coaching brief"
+    id: qualification-prep
+    description: "Prepare a 2-minute MEDDIC qualification brief before a call. Input: lead email."
     input:
-      - name: lead_id
-        type: string
-        required: true
-        description: "Unique identifier for the lead (CRM ID, email, etc.)"
       - name: lead_email
         type: string
         required: true
-        description: "Email address of the lead for Apollo enrichment"
-    action: pre-call-workflow
+        description: "Email address of the lead. Used for Apollo enrichment and to derive lead_id."
+      - name: lead_id
+        type: string
+        required: false
+        description: "Optional. Derived from lead_email if not provided."
+    action: qualification-prep-workflow
 
   - type: manual
-    id: post-call
-    description: "Analyze a call transcript and score the sales rep's performance"
+    id: call-recap
+    description: "Update deal state after a qualification call. Factual MEDDIC diff only — no scoring."
     input:
       - name: lead_id
         type: string
         required: true
-        description: "Lead ID to load existing research context"
+        description: "Lead ID. Memory under memory/leads/{lead_id}/ is loaded and updated."
       - name: transcript
         type: string
         required: true
-        description: "Raw transcript text or path to transcript file"
-      - name: ae_name
-        type: string
-        required: false
-        description: "Name of the AE on the call (for personalized coaching)"
-    action: post-call-workflow
+        description: "Raw transcript text or path to a transcript file (min 200 words)."
+    action: call-recap-workflow
 
 runtime:
-  max_turns: 60
+  max_turns: 40
   timeout: 600
   memory_path: "memory/leads"
   knowledge_path: "knowledge"
+
+product_boundaries:
+  prohibited:
+    - rep_scoring
+    - sentiment_analysis
+    - personality_profiling
+    - win_probability_prediction
+    - autonomous_next_step_generation
+    - pitch_script_generation
+  principles:
+    - preparation_quality_over_ai_sophistication
+    - operational_context_over_generic_coaching
+    - explainability_over_black_box_recommendations
+    - assistive_guidance_over_autonomous_selling
+  framework: meddic

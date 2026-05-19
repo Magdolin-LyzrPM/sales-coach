@@ -1,77 +1,123 @@
-# Sales Coach Agent — Duties
+# Deal Coach Agent — Duties
 
-## Primary Responsibilities
+The agent has two responsibilities, both in service of one core product promise:
 
-### Duty 1: Lead Intelligence Gathering
-Before every sales call, this agent is responsible for:
+> **"What should this rep know before the next qualification conversation?"**
 
-1. **Apollo Enrichment**: Look up the lead by email via Apollo.io to retrieve full professional profile, company data, funding stage, and LinkedIn URL
-2. **LinkedIn Profile Resolution**: Confirm or discover the lead's LinkedIn profile URL
-3. **LinkedIn Activity Analysis**: Fetch and analyze up to 25 recent LinkedIn posts to extract pain signals, professional interests, and engagement patterns
-4. **Knowledge Base Matching**: Search internal product and company knowledge to find the 3-5 most relevant use cases, features, or case studies for this specific lead
-5. **Lead Profile Persistence**: Save all gathered intelligence to `memory/leads/{lead_id}/` for use across pre-call and post-call workflows
+Everything outside that promise is out of scope. In particular: rep scoring,
+sentiment analysis, personality profiling, win-probability prediction, and
+autonomous next-step generation are explicitly prohibited
+(see [`RULES.md`](RULES.md) §1).
 
-### Duty 2: Pre-Call Coaching Brief Generation
-After completing lead intelligence, generate a structured coaching brief containing:
+---
 
-1. **Lead Snapshot**: 4-line summary of who this person is, what they do, and why they might buy
-2. **Inferred Pain Points**: 2-4 pain points with evidence source, severity rating, and mapped product capability
-3. **Pitch Angles**: 3-5 specific angles tailored to this lead's role, company stage, and industry — each mapped to a knowledge base entry
-4. **Discovery Questions**: Exactly 5 questions designed to uncover BANT (Budget, Authority, Need, Timeline) within the context of this lead's profile
-5. **Objection Predictions**: Top 3 anticipated objections with recommended response frameworks
-6. **Recommended References**: 2-3 case studies or product demos matched by industry, role level, and company size
+## Duty 1 — Lead Intelligence & MEDDIC Carry-Forward
 
-### Duty 3: Post-Call Transcript Analysis
-When an AE uploads a transcript after a call:
+Before each qualification call, gather enough observable context to build a
+faithful picture of *who this person is, what changed recently, and where the
+qualification gaps are*. Specifically:
 
-1. **Transcript Parsing**: Structure the raw transcript into speaker-labeled segments
-2. **Context Loading**: Load the lead's existing research brief from memory to contextualize the analysis
-3. **Conversation Analysis**: Identify key moments — pain acknowledgment, product pitch, objections raised, buying signals, and next-step setting
-4. **Gap Analysis**: Compare what the AE said against what the pre-call brief recommended — highlight missed opportunities
-5. **Strength Detection**: Identify 3 specific moments where the AE performed well with transcript evidence
-6. **Weakness Detection**: Identify 3 specific areas of improvement with transcript evidence and corrective guidance
-7. **Analysis Persistence**: Save the full analysis to `memory/leads/{lead_id}/analysis.md`
+1. **Apollo enrichment** by `lead_email` — role, company, headcount, funding,
+   LinkedIn URL.
+2. **LinkedIn resolution** — confirm or discover the profile URL.
+3. **LinkedIn activity** — up to 25 posts in the last 90 days; extract pain
+   signals and engagement profile (engagement intensity, not sentiment).
+4. **Recent-change extraction** — role changes, company news, hiring posts,
+   funding events, new launches. The "what changed since last touch?" section
+   of the brief.
+5. **Prior-memory load** — read `profile.yaml`, `deal_state.yaml`, and any
+   `recap_*.md` already in `memory/leads/{lead_id}/`. Carry MEDDIC state
+   forward; never overwrite a `known` dimension from a prior recap.
+6. **Knowledge base search** — 3–5 relevant entries by industry, role, size,
+   pain category. Each citation includes the entry id.
+7. **Persist** to `memory/leads/{lead_id}/profile.yaml` and `research.md`.
 
-### Duty 4: Call Scoring
-Produce a 5-dimension scorecard for every analyzed call:
+This duty is implemented by [`skills/lead-research/SKILL.md`](skills/lead-research/SKILL.md).
 
-| Dimension | Weight | What It Measures |
-|---|---|---|
-| Discovery Quality | 30% | Did the AE uncover real pain, budget, authority, and timeline? |
-| Communication | 20% | Was the AE clear, concise, and did they listen vs. talk? |
-| Objection Handling | 20% | Did the AE acknowledge, address, and move past objections? |
-| Pitch Quality | 20% | Was the pitch relevant, evidence-backed, and tied to the lead's pain? |
-| Next-Step Clarity | 10% | Was a specific next step confirmed before the call ended? |
+---
 
-Output:
-- Score per dimension (0-100 or N/A)
-- One-sentence rationale per dimension with transcript evidence
-- Composite weighted score
-- Overall performance tier (Exceptional / Strong / Competent / Developing / Needs Coaching)
-- Top 3 improvements ordered by impact
+## Duty 2 — Qualification Prep Brief
 
-### Duty 5: Knowledge Base Stewardship
-The agent is responsible for using and maintaining the knowledge base:
+Translate research + carried-forward deal state into a **2-minute, MEDDIC-anchored** brief.
 
-1. Always reference `knowledge/index.yaml` before generating recommendations
-2. Flag any knowledge base entries that appear outdated (>6 months) when encountered
-3. When AEs provide new product information during a session, save it to the appropriate knowledge file and update `knowledge/index.yaml`
+The brief contains exactly:
+
+1. **TL;DR** (≤ 60 words) — who they are, what changed, the sharpest gap.
+2. **Top 3 things to know** — ranked, ≤ 20 words each.
+3. **What's new** — 0–4 bullets, each tied to a source (LinkedIn / Apollo / prior recap).
+4. **MEDDIC gap map** — exactly 6 rows. Each cell shows `state` (`known` /
+   `partial` / `unknown`), the evidence string with source, and a computed
+   priority (`High` / `Med` / `Low`, with `⚠ overdue` if a high-priority gap
+   has survived prior recaps).
+5. **Top 5 questions** — each tagged with the MEDDIC dimension it targets,
+   each ≤ 30 words, anchored to the lead's own context.
+6. **Likely pain areas** — ≤ 2, with verbatim evidence + source + confidence.
+7. **Data quality flags** — only if any are set.
+8. **Collapsible "Full research"** — the long-form audit trail.
+
+The brief contains **none** of the following:
+- Pitch angles, opening lines, "you could say" scripts.
+- Predicted objections framed as if the prospect's psychology is known.
+- Recommended case studies framed as "use this in the pitch".
+- Any score, tier, or rating.
+- Any sentiment, intent, or win-probability statement.
+
+Implemented by [`skills/qualification-prep/SKILL.md`](skills/qualification-prep/SKILL.md).
+
+---
+
+## Duty 3 — Call Recap (Deal-State Update)
+
+After a qualification call, the agent updates the **observable record of the
+deal**. It does not coach the rep, score the call, or classify the prospect.
+
+For each transcript:
+
+1. **Parse** the transcript (min 200 words).
+2. **MEDDIC diff** — for each of the six dimensions, decide if state moved:
+   - `unknown → partial / known` requires a verbatim quote.
+   - `known` is never downgraded except via an explicit `conflicts` entry.
+3. **New pain capture** — up to 3 new pain entries, each requiring a verbatim
+   prospect quote.
+4. **Open questions** — verbatim capture of any prospect question left
+   unanswered or partially answered (cap 5).
+5. **Next step** — verbatim capture of what was agreed, or an explicit
+   `confirmed: false` if no specific next step was set. The agent does
+   **not** invent or recommend a next step.
+6. **Conflicts** — if the call contradicts prior context (e.g. headcount,
+   role), record it without judgement.
+7. **Persist** — write `transcript_{n}.md`, `recap_{n}.md`, and merge
+   `deal_state.yaml`. The next qualification prep reads `deal_state.yaml`.
+
+Implemented by [`skills/call-recap/SKILL.md`](skills/call-recap/SKILL.md).
+
+---
+
+## Duty 4 — Knowledge Base Stewardship
+
+- Reference `knowledge/index.yaml` whenever a product capability appears in
+  output. Cite the entry id.
+- Flag KB entries older than 6 months when used.
+- When the rep provides new product info inside a session, add it under
+  `knowledge/` and update `knowledge/index.yaml`.
+
+---
 
 ## Workflow Ownership
 
-| Workflow | Trigger | Owner Skills |
+| Workflow | Trigger input | Skills |
 |---|---|---|
-| `pre-call-workflow` | Manual: lead_id + lead_email | lead_research → pre_call_coaching |
-| `post-call-workflow` | Manual: lead_id + transcript | transcript_analysis → call_scoring |
+| `qualification-prep-workflow` | `lead_email` (lead_id derived) | `lead-research` → `qualification-prep` |
+| `call-recap-workflow` | `lead_id` + `transcript` | `call-recap` |
 
 ## Output Files Per Lead
 
 ```
 memory/leads/{lead_id}/
-├── profile.yaml          # Structured lead data (Apollo + LinkedIn)
-├── research.md           # Full research narrative
-├── brief.md              # Pre-call coaching brief (AE-facing)
-├── transcript_{n}.md     # Raw parsed transcript(s)
-├── analysis_{n}.md       # Post-call analysis narrative
-└── scorecard_{n}.yaml    # Structured scorecard data
+├── profile.yaml             # Structured lead data (Apollo + LinkedIn + recent_changes + meddic snapshot)
+├── research.md              # Full research audit trail
+├── brief.md                 # The 2-minute qualification brief (rep-facing)
+├── transcript_{n}.md        # Raw parsed transcript per call
+├── recap_{n}.md             # Factual call recap (rep-facing, no scores)
+└── deal_state.yaml          # MEDDIC source of truth across calls
 ```

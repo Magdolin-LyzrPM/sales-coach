@@ -73,3 +73,83 @@
 - Company < 50 employees with no AI budget (push to Community plan / defer)
 - Fully technical team that wants raw open-source control with no governance needs (edge case)
 - No urgency around any AI use case
+
+---
+
+## Account-Fit Signal Taxonomy (machine-readable)
+
+This block is the source of truth for the `lead-research` skill's **Account
+Signal Scan** step. Each signal type below has:
+
+- a `category` (operational_complexity / pressure / disqualifier),
+- a `polarity` (positive = buy reason; negative = friction or disqualifier),
+- an `evidence_pattern` (what to look for in Apollo / LinkedIn / news),
+- an `impact` (`high` or `med` — Lyzr-ICP-aware weighting).
+
+Keep it lean. Three signals per bucket is enough for a qualification call.
+More signals ≠ better understanding.
+
+```yaml
+account_fit_taxonomy:
+
+  operational_complexity:        # positive — "they have the shape that needs Lyzr"
+    - id: ai_at_production_scale
+      polarity: positive
+      evidence_pattern: "Public mentions of 'agents in production', 'AI platform', 'AI Foundry', 'AI Center of Excellence', or a stated count of agents/workflows in use."
+      impact: high
+    - id: ai_hiring_burst
+      polarity: positive
+      evidence_pattern: "Two or more open roles in last 30 days for AI / ML / agent / platform engineering / 'AI ops'."
+      impact: high
+    - id: build_then_maintain_burden
+      polarity: positive
+      evidence_pattern: "Public statement that the company built its own AI / agent platform AND any signal of maintenance cost (hiring for platform team, complaint about LLM landscape complexity, OSS abstraction debt)."
+      impact: high
+
+  pressure:                       # positive — "there is a forcing function on timing"
+    - id: recent_funding
+      polarity: positive
+      evidence_pattern: "Funding round closed in the last 6 months (Apollo funding_stage / company description / news)."
+      impact: med
+    - id: new_exec_with_ai_mandate
+      polarity: positive
+      evidence_pattern: "Head of AI, CTO, CDO, or COO joined in the last 6 months AND public AI mandate exists."
+      impact: high
+    - id: public_ai_strategy
+      polarity: positive
+      evidence_pattern: "Leadership publicly committed to AI strategy on earnings call, board agenda, or LinkedIn post in last 60 days."
+      impact: med
+
+  disqualifier:                   # negative — "this account probably won't move"
+    - id: too_small_no_budget
+      polarity: negative
+      evidence_pattern: "Headcount < 50 AND no funding round AND no AI initiative mentioned anywhere."
+      impact: high
+    - id: tech_team_wants_oss_no_governance
+      polarity: negative
+      evidence_pattern: "Engineering leader publicly favours raw OSS (LangChain, CrewAI, AutoGen) with no governance / compliance requirement visible."
+      impact: med
+    - id: locked_in_competitor_no_pain
+      polarity: negative
+      evidence_pattern: "Heavy current investment in Agentforce / Vertex / Bedrock Agents AND no maintenance-pain signal in last 90 days."
+      impact: med
+
+  noise_examples:                 # explicitly filtered out — these are NOT signals
+    - "Generic 'we love AI' posts with no company-level commitment."
+    - "Conference attendance, training course completions, certificate posts."
+    - "Consumer ChatGPT usage by individuals (no enterprise context)."
+    - "Job titles containing 'AI' without recent activity or hiring signal."
+
+# Verdict thresholds — used by lead-research to derive account_fit.verdict.
+# Counts are taken AFTER capping (top 3 positive, top 2 negative).
+verdict_thresholds:
+  strong_fit:        { min_positive_high: 2, max_negative_high: 0 }
+  mixed_fit:         { min_positive_high: 1, max_negative_high: 1 }
+  weak_fit:          { min_positive_high: 0, max_negative_high: 1 }
+  likely_disqualified: { min_negative_high: 2 }
+```
+
+If a real-world signal doesn't fit any taxonomy row, **do not invent a new
+row** — it goes in `noise_filtered` for the rep to inspect in `research.md`.
+The taxonomy is updated deliberately, not per lead.
+

@@ -1,0 +1,84 @@
+name: qualification-prep-workflow
+version: "1.0"
+description: >
+  Deal Coach Agent: pre-call qualification prep. Takes only a lead email,
+  derives a lead_id, runs lead-research (Apollo + LinkedIn + recent changes +
+  prior-memory load + KB), then produces a concise, MEDDIC-anchored
+  qualification brief in memory/leads/{lead_id}/.
+
+  The brief contains: TL;DR, top 3 things to know, what's new, a MEDDIC gap
+  map, up to 5 prioritised discovery questions, and up to 2 evidence-backed
+  pain areas. No scores, no sentiment, no win probability, no autonomous
+  next steps, no pitch scripts.
+trigger: manual
+sla: 300 seconds   # measured p95. p50 ≈ 180s. Dominated by LinkedIn posts fetch + KB search + brief generation.
+
+inputs:
+  - name: lead_email
+    type: string
+    required: true
+    description: "Lead email address. The only required input. Used for Apollo enrichment and for deriving lead_id."
+
+  - name: lead_id
+    type: string
+    required: false
+    description: "Optional. If omitted, the server derives one from lead_email (e.g. slugified email)."
+
+steps:
+  - id: lead-research
+    skill: lead-research
+    description: "Apollo + LinkedIn resolution + posts + recent-change extraction + prior-memory load + KB search"
+    inputs:
+      lead_id: "{{inputs.lead_id}}"
+      lead_email: "{{inputs.lead_email}}"
+    outputs:
+      - profile_yaml: "memory/leads/{{inputs.lead_id}}/profile.yaml"
+      - research_md:  "memory/leads/{{inputs.lead_id}}/research.md"
+    on_failure:
+      action: halt
+      message: "Lead research failed. Cannot prepare brief. See error above."
+
+  - id: qualification-prep
+    skill: qualification-prep
+    description: "Produce the 2-minute MEDDIC qualification brief"
+    depends_on: [lead-research]
+    inputs:
+      lead_id: "{{inputs.lead_id}}"
+    outputs:
+      - brief_md: "memory/leads/{{inputs.lead_id}}/brief.md"
+    on_failure:
+      action: halt
+      message: "Brief generation failed. Lead research is saved — retry the brief step."
+
+  - id: update-memory-index
+    description: "Append a one-line entry to MEMORY.md (no scores, just MEDDIC coverage)"
+    depends_on: [qualification-prep]
+    action: append_to_file
+    file: "memory/MEMORY.md"
+    content: |
+      ## {lead_id} — {full_name} ({title} at {company})
+      - **Brief date**: {date}
+      - **Intel quality**: {data_quality_level}
+      - **MEDDIC coverage**: {known_count}/6 known, {partial_count}/6 partial
+      - **High-priority gaps**: {high_priority_dimensions_csv}
+      - **Recent changes**: {recent_changes_count}
+      - **Data flags**: {flags_csv_or_none}
+
+outputs:
+  brief:    "memory/leads/{{inputs.lead_id}}/brief.md"
+  profile:  "memory/leads/{{inputs.lead_id}}/profile.yaml"
+  research: "memory/leads/{{inputs.lead_id}}/research.md"
+
+on_complete:
+  message: |
+    ✓ Qualification brief ready for {full_name} ({title} at {company})
+
+    Saved to: memory/leads/{lead_id}/brief.md
+
+    Snapshot:
+      - MEDDIC coverage: {known_count}/6 known, {partial_count}/6 partial
+      - High-priority gaps: {high_priority_dimensions_csv}
+      - Likely pain areas: {pain_count}
+      - Recent changes detected: {recent_changes_count}
+
+    {⚠ Data quality flags if any}

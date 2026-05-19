@@ -1,0 +1,85 @@
+name: call-recap-workflow
+version: "1.0"
+description: >
+  Deal Coach Agent: post-call deal-state update. Takes a lead_id and a raw
+  transcript, parses it, extracts factual updates to the MEDDIC state, new
+  pain points (verbatim quotes), open questions the prospect raised, and
+  the explicit next step (or its absence). Writes/merges
+  memory/leads/{lead_id}/deal_state.yaml so the next qualification brief
+  reads the updated state.
+
+  This workflow produces NO scores, NO performance tiers, NO sentiment
+  classification, NO win probability, and NO autonomous next-step
+  recommendations.
+trigger: manual
+sla: 240 seconds   # measured estimate. Dominated by transcript parsing + MEDDIC diff + recap writing.
+
+inputs:
+  - name: lead_id
+    type: string
+    required: true
+    description: "Lead ID. Memory under memory/leads/{lead_id}/ is loaded and updated."
+
+  - name: transcript
+    type: string
+    required: true
+    description: "Raw transcript text or path to a transcript file. Minimum 200 words."
+
+steps:
+  - id: determine-call-number
+    description: "Count prior transcripts to determine n"
+    action: count_files
+    pattern: "memory/leads/{{inputs.lead_id}}/transcript_*.md"
+    output: call_number   # = count + 1
+
+  - id: call-recap
+    skill: call-recap
+    description: "Parse transcript and update deal_state.yaml + write recap_{n}.md"
+    depends_on: [determine-call-number]
+    inputs:
+      lead_id: "{{inputs.lead_id}}"
+      transcript: "{{inputs.transcript}}"
+      call_number: "{{steps.determine-call-number.call_number}}"
+    outputs:
+      - transcript_md: "memory/leads/{{inputs.lead_id}}/transcript_{{call_number}}.md"
+      - recap_md:      "memory/leads/{{inputs.lead_id}}/recap_{{call_number}}.md"
+      - deal_state:    "memory/leads/{{inputs.lead_id}}/deal_state.yaml"
+    on_failure:
+      action: halt
+      message: "Recap failed. Check transcript format and length (min 200 words)."
+
+  - id: update-memory-index
+    description: "Append a one-line call entry to MEMORY.md (no scores)"
+    depends_on: [call-recap]
+    action: append_to_file
+    file: "memory/MEMORY.md"
+    content: |
+      ### Call #{call_number} — {date}
+      - **MEDDIC after this call**: {known_count}/6 known, {partial_count}/6 partial
+      - **MEDDIC moves**: {dimensions_that_moved_csv_or_none}
+      - **New pain captured**: {new_pain_count}
+      - **Open prospect questions**: {open_questions_count}
+      - **Next step confirmed**: {yes_or_no}{: optional verbatim}
+      - **Conflicts with prior context**: {yes_or_no}
+
+outputs:
+  recap:       "memory/leads/{{inputs.lead_id}}/recap_{{call_number}}.md"
+  deal_state:  "memory/leads/{{inputs.lead_id}}/deal_state.yaml"
+  transcript:  "memory/leads/{{inputs.lead_id}}/transcript_{{call_number}}.md"
+
+on_complete:
+  message: |
+    ✓ Recap complete for Call #{call_number} — {full_name} at {company}
+
+    ────────────────────────────────────────────
+    DEAL STATE — AFTER THIS CALL
+    ────────────────────────────────────────────
+    MEDDIC coverage:  {known_count}/6 known, {partial_count}/6 partial
+    Moved this call:  {dimensions_that_moved_csv_or_none}
+    New pain:         {new_pain_count}
+    Open questions:   {open_questions_count}
+    Next step:        {next_step_confirmed_yn} — {next_step_verbatim_or_none}
+    ────────────────────────────────────────────
+
+    Recap: memory/leads/{lead_id}/recap_{call_number}.md
+    State: memory/leads/{lead_id}/deal_state.yaml

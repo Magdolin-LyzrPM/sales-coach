@@ -10,7 +10,7 @@ hooks:
       [ -z "$RAPIDAPI_KEY" ] && missing+=("RAPIDAPI_KEY")
       if [ ${#missing[@]} -gt 0 ]; then
         echo "ERROR: Missing required environment variables: ${missing[*]}"
-        echo "Set these before running the Sales Coach Agent."
+        echo "Set these before running the Deal Coach Agent."
         exit 1
       fi
       echo "Credential check passed."

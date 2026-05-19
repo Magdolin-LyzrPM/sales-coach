@@ -1,8 +1,7 @@
-version: "1.0"
+version: "2.0"
 environment: default
 
 # ─── API Credentials ─────────────────────────────────────────────────────────
-# Set these as environment variables — never hardcode values here
 credentials:
   apollo_api_key:
     env: APOLLO_API_KEY
@@ -30,73 +29,91 @@ linkedin:
     host: "fresh-linkedin-profile-data.p.rapidapi.com"
     endpoint: "/search-profiles"
     timeout_seconds: 10
-    confidence_threshold: 0.70       # minimum confidence to use match
-    low_confidence_threshold: 0.40   # below this, skip LinkedIn lookup
+    confidence_threshold: 0.70
+    low_confidence_threshold: 0.40
 
   posts_fetcher:
     host: "fresh-linkedin-profile-data.p.rapidapi.com"
     endpoint: "/get-profile-posts"
     timeout_seconds: 15
     max_posts: 25
-    post_lookback_days: 90           # only analyze posts from last 90 days
+    post_lookback_days: 90
 
-# ─── Lead Research Settings ──────────────────────────────────────────────────
+# ─── Lead Research ───────────────────────────────────────────────────────────
 lead_research:
   memory_base_path: "memory/leads"
-  stale_research_days: 30            # flag research older than this as potentially stale
-  apollo_stale_days: 90              # flag Apollo data older than this
-  min_pain_signals: 1                # minimum pain signals required before generating brief
-  max_pain_points_in_brief: 4        # cap on pain points shown in brief
+  stale_research_days: 30
+  apollo_stale_days: 90
+  recent_changes:
+    lookback_days: 90              # window for "what's new" extraction
+    max_changes_in_profile: 6      # cap on recent_changes entries in profile.yaml
 
-# ─── Pre-Call Coaching Settings ──────────────────────────────────────────────
-pre_call_coaching:
-  min_pitch_angles: 3
-  max_pitch_angles: 5
-  discovery_questions_count: 5       # always exactly 5
-  objection_count: 3                 # top 3 anticipated objections
-  min_kb_references: 2
-  max_kb_references: 3
+# ─── Account Fit (two-layer intelligence: account-level signals) ─────────────
+account_fit:
+  taxonomy_source: "knowledge/icp.md"   # canonical taxonomy is in the ICP doc
+  caps:
+    positive_signals_max: 3             # cap across both categories combined
+    negative_signals_max: 2
+    rationale_max_words: 30
+  # noise_filtered has no cap — it lives in research.md, never in the brief.
 
-# ─── Transcript Analysis Settings ────────────────────────────────────────────
-transcript_analysis:
-  min_word_count: 200                # reject transcripts shorter than this
-  ae_talk_ratio_warning: 0.60        # flag if AE talks more than 60%
-  ae_talk_ratio_critical: 0.70       # critical flag if AE talks more than 70%
-  strengths_count: 3                 # always identify exactly 3 strengths
-  weaknesses_count: 3                # always identify exactly 3 weaknesses
-  max_missed_opportunities: 2
+  # Verdict thresholds mirror knowledge/icp.md → verdict_thresholds.
+  # If the two diverge, knowledge/icp.md wins (it's the source of truth).
 
-# ─── Scoring Configuration ───────────────────────────────────────────────────
-call_scoring:
-  dimension_weights:
-    discovery_quality: 0.30
-    communication: 0.20
-    objection_handling: 0.20
-    pitch_quality: 0.20
-    next_step_clarity: 0.10
+# ─── Qualification Prep (hard cognitive-load caps) ───────────────────────────
+qualification_prep:
+  framework: meddic                # MEDDIC only. Not configurable in v1.
+  caps:
+    tldr_max_words: 60
+    account_fit_positives_max: 3
+    account_fit_cautions_max: 2
+    top_things_to_know: 3
+    whats_new_max: 3               # lead-level only now (company stuff lives in account_fit)
+    discovery_questions_max: 5
+    discovery_question_max_words: 30
+    likely_pain_areas_max: 2
+    brief_above_fold_max_words: 700   # bumped 600 → 700 to fit Account Fit section
 
-  performance_tiers:
-    exceptional: 90
-    strong: 75
-    competent: 60
-    developing: 40
-    needs_coaching: 0
+  meddic_priority_order:
+    - economic_buyer
+    - decision_process
+    - metrics
+    - decision_criteria
+    - identify_pain
+    - champion
 
-  # Scores above this are blocked if next step wasn't confirmed
-  next_step_required_for_score_above: 80
+  overdue_after_recap_count: 1     # flag ⚠ overdue if a high-priority dim is still unknown after this many recaps
 
-  # Score above this requires discovery questions > 2
-  high_discovery_score_min_questions: 3
+  # MEDDIC editor (UI-level manual edits between calls)
+  meddic_editor:
+    allow_manual_edit: true
+    manual_edit_source_label: "manual edit (UI)"
+    can_promote_to_known: true     # rep can mark a dim as known with their own evidence
+    require_evidence: true         # textarea must be non-empty to promote to known/partial
 
-  top_improvements_count: 3
+# ─── Call Recap (deal state diff) ────────────────────────────────────────────
+call_recap:
+  min_word_count: 200              # reject transcripts shorter than this
+  max_new_pain: 3
+  max_open_questions: 5
+  # Strict prohibitions enforced at the skill layer:
+  prohibited_outputs:
+    - rep_scoring
+    - composite_score
+    - performance_tier
+    - sentiment_classification
+    - intent_score
+    - win_probability
+    - autonomous_next_step
+    - pitch_script
 
-# ─── Memory Settings ─────────────────────────────────────────────────────────
+# ─── Memory ──────────────────────────────────────────────────────────────────
 memory:
   index_file: "memory/MEMORY.md"
   leads_path: "memory/leads"
-  max_calls_per_lead: 20             # archive older calls beyond this
+  max_calls_per_lead: 20
 
-# ─── Knowledge Base Settings ─────────────────────────────────────────────────
+# ─── Knowledge Base ──────────────────────────────────────────────────────────
 knowledge:
   index_file: "knowledge/index.yaml"
   base_path: "knowledge"
